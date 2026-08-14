@@ -1,0 +1,28 @@
+{
+    "clientName": "Thunder Client",
+    "collectionName": "ecohome-tests",
+    "collectionId": "93112c34-2651-4436-abb6-42c7a8444fcf",
+    "dateExported": "2026-08-07T21:32:10.444Z",
+    "version": "1.4",
+    "folders": [],
+    "requests": [
+        {
+            "_id": "077b28c7-765b-4578-9aec-3e6e5245c18f",
+            "colId": "93112c34-2651-4436-abb6-42c7a8444fcf",
+            "containerId": "",
+            "name": "http://localhost:3000/products/a851bed4-7fac-43e9-9500-84f41b524c63",
+            "url": "http://localhost:3000/products/a851bed4-7fac-43e9-9500-84f41b524c63",
+            "method": "DELETE",
+            "sortNum": 10000,
+            "created": "2026-08-07T21:30:05.143Z",
+            "modified": "2026-08-07T21:30:05.144Z",
+            "headers": [
+                {
+                    "name": "Authorization",
+                    "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjMwMWQ4Y2VkLWI0NDUtNDdlZC04NDQ0LTU4ZDMwMDJjZmE2MCIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc4NjEzNjQyMSwiZXhwIjoxNzg2MTQzNjIxfQ.HoF4ToDmjVIoAfYnTRbbt6GfOq6F8PdNyPc8qtoTh6A"
+                }
+            ]
+        }
+    ],
+    "ref": "eTs_GJDZokqTVNRlhJmDfteMnfubNBYWjJKI22SkdTy9XhlgXH4924mv7B44kfInpgVDTkh4xDMDX7iRbgZZHw"
+}
