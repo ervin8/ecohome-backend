@@ -52,3 +52,29 @@ En esta versión del proyecto se integraron mejoras clave en la seguridad, la ex
 ```bash
 git clone [https://github.com/ervin8/ecohome-store.git](https://github.com/ervin8/ecohome-store.git)
 cd ecohome-store
+# 🍃 EcoHome Store - Plataforma Multiplataforma E-Commerce
+
+Sistema multiplataforma compuesto por un **Backend en Node.js (REST API + WebSockets)**, un **Frontend Web en React (Vite)** y una **Aplicación Móvil en Flutter**.
+
+---
+
+## 🚀 Novedades y Actualizaciones (Fase 3)
+
+Se completó la integración de la **Aplicación Móvil en Flutter** (`ecohome_mobile`), permitiendo el consumo unificado de servicios desde dispositivos móviles sin duplicar endpoints en el backend.
+
+### ✨ Características Implementadas:
+* **Autenticación Móvil JWT:** Inicio de sesión seguro desde la app móvil conectando con `/auth/login` y almacenamiento local de credenciales mediante `shared_preferences`.
+* **Trazabilidad Dinámica `Nombre (N)`:** Despliegue en el header principal de la app del nombre del usuario activo junto con su métrica de productos registrados (`/users/me/stats`).
+* **Catálogo Consumido mediante REST API:** Listado interactivo de productos conectando a `/products` con visualización del autor del registro (`🛠️ Creado por: username`).
+* **Chat de Soporte en Tiempo Real:** Integración del paquete `socket_io_client` para comunicación bidireccional mediante WebSockets, autenticando el *handshake* con el JWT.
+
+---
+
+## ⚙️ Guía de Ejecución del Sistema Completo
+
+Para ejecutar la solución completa en tu entorno local, abre tres terminales distintas en VS Code y sigue este orden:
+
+### 1️⃣ Servidor Backend (Node.js + PostgreSQL)
+```bash
+cd Backend
+node index.js
