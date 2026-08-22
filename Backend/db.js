@@ -1,12 +1,12 @@
-const { Pool } = require('pg');
 require('dotenv').config();
+const { Pool } = require('pg');
 
 const pool = new Pool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-  port: process.env.DB_PORT,
+user: process.env.DB_USER || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  database: process.env.DB_NAME || 'ecohome',
+  password: String(process.env.DB_PASSWORD || ''), // Se asegura de pasar siempre un string
+  port: process.env.DB_PORT || 5432,
 });
 
 pool.on('connect', () => {

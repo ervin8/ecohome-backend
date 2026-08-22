@@ -11,13 +11,13 @@ const app = express();
 
 // Middlewares globales
 app.use(express.json());
-app.use(cors()); // Permitir peticiones desde el frontend en React
+app.use(cors()); // Permitir peticiones desde el frontend en React y móvil en Flutter
 
 // Creación del servidor HTTP y Socket.IO
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: '*', // En local permite conexiones desde cualquier origen
+    origin: '*', // Permite conexiones desde cualquier cliente
     methods: ['GET', 'POST']
   }
 });
@@ -70,7 +70,7 @@ app.post('/auth/login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Credenciales inválidas' });
     }
 
-    // Incluimos name en el payload para usarlo en el chat
+    // Incluimos name e id en el payload del JWT
     const token = jwt.sign(
       { id: user.id, role: user.role, name: user.name }, 
       JWT_SECRET, 
@@ -115,25 +115,84 @@ const authorizeRoleAdmin = (req, res, next) => {
 };
 
 // ==========================================
-// 3. RUTAS CRUD DE PRODUCTOS (/products)
+// 3. RUTAS DE USUARIO Y ESTADÍSTICAS (/users)
 // ==========================================
 
-// GET /products
+// GET /users/me/stats -> Obtener contador de productos creados por el usuario
+app.get('/users/me/stats', authJWT, async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const countQuery = `
+      SELECT COUNT(*)::int AS total_products 
+      FROM products 
+      WHERE created_by = $1;
+    `;
+    
+    const result = await db.query(countQuery, [userId]);
+    const totalProducts = result.rows[0].total_products;
+
+    res.status(200).json({
+      success: true,
+      userId: userId,
+      name: req.user.name,
+      total_products: totalProducts
+    });
+  } catch (error) {
+    console.error('Error al obtener estadísticas del usuario:', error);
+    res.status(500).json({ success: false, message: 'Error al obtener métricas del usuario' });
+  }
+});
+
+// ==========================================
+// 4. RUTAS CRUD DE PRODUCTOS (/products)
+// ==========================================
+
+// GET /products -> Obtener productos incluyendo información del usuario creador
 app.get('/products', async (req, res) => {
   try {
-    const result = await db.query('SELECT * FROM products ORDER BY created_at DESC;');
+    const queryText = `
+      SELECT 
+        p.id, 
+        p.name, 
+        p.price, 
+        p.is_available, 
+        p.created_by,
+        p.created_at,
+        p.updated_at,
+        COALESCE(u.name, 'Anónimo') AS creator_username
+      FROM products p
+      LEFT JOIN users u ON p.created_by = u.id
+      ORDER BY p.created_at DESC;
+    `;
+    const result = await db.query(queryText);
     res.status(200).json({ success: true, count: result.rows.length, data: result.rows });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ success: false, message: 'Error al obtener productos' });
   }
 });
 
-// GET /products/:id
+// GET /products/:id -> Obtener un producto con los datos de su creador
 app.get('/products/:id', async (req, res) => {
   const { id } = req.params;
 
   try {
-    const result = await db.query('SELECT * FROM products WHERE id = $1;', [id]);
+    const queryText = `
+      SELECT 
+        p.id, 
+        p.name, 
+        p.price, 
+        p.is_available, 
+        p.created_by,
+        p.created_at,
+        p.updated_at,
+        COALESCE(u.name, 'Anónimo') AS creator_username
+      FROM products p
+      LEFT JOIN users u ON p.created_by = u.id
+      WHERE p.id = $1;
+    `;
+    const result = await db.query(queryText, [id]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ success: false, message: 'Producto no encontrado' });
@@ -145,9 +204,10 @@ app.get('/products/:id', async (req, res) => {
   }
 });
 
-// POST /products (Protegida Admin)
+// POST /products (Protegida Admin) -> Guarda el usuario creador extraído del JWT
 app.post('/products', authJWT, authorizeRoleAdmin, async (req, res) => {
   const { name, price, is_available } = req.body;
+  const createdBy = req.user.id; // Extraído directamente del token JWT
 
   if (!name || price === undefined || Number(price) <= 0) {
     return res.status(400).json({ 
@@ -158,12 +218,13 @@ app.post('/products', authJWT, authorizeRoleAdmin, async (req, res) => {
 
   try {
     const newProduct = await db.query(
-      'INSERT INTO products (name, price, is_available) VALUES ($1, $2, $3) RETURNING *',
-      [name, price, is_available ?? true]
+      'INSERT INTO products (name, price, is_available, created_by) VALUES ($1, $2, $3, $4) RETURNING *',
+      [name, price, is_available ?? true, createdBy]
     );
 
     res.status(201).json({ success: true, message: 'Producto creado exitosamente', data: newProduct.rows[0] });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ success: false, message: 'Error al guardar producto' });
   }
 });
@@ -214,7 +275,7 @@ app.delete('/products/:id', authJWT, authorizeRoleAdmin, async (req, res) => {
 });
 
 // ==========================================
-// 4. WEBSOCKETS CON SOCKET.IO Y JWT
+// 5. WEBSOCKETS CON SOCKET.IO Y JWT
 // ==========================================
 
 // Middleware de autenticación para WebSockets (Handshake)
@@ -283,7 +344,7 @@ io.on('connection', async (socket) => {
 });
 
 // ==========================================
-// 5. INICIALIZACIÓN DEL SERVIDOR
+// 6. INICIALIZACIÓN DEL SERVIDOR
 // ==========================================
 server.listen(PORT, () => {
   console.log(`🔥 Servidor corriendo en http://localhost:${PORT}`);
