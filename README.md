@@ -45,13 +45,6 @@ En esta versión del proyecto se integraron mejoras clave en la seguridad, la ex
 ### 🛠️ 4. Limpieza y Unificación del Repositorio
 * **Qué se hizo:** Se reestructuró el proyecto para unificar las carpetas `Backend` y `Frontend` en un solo flujo de trabajo de Git sin repositorios anidados.
 ---
-
-## ⚙️ Configuración e Instalación
----
-### 1. Clonar el repositorio
-```bash
-git clone [https://github.com/ervin8/ecohome-store.git](https://github.com/ervin8/ecohome-store.git)
-cd ecohome-store
 # 🍃 EcoHome Store - Plataforma Multiplataforma E-Commerce
 
 Sistema multiplataforma compuesto por un **Backend en Node.js (REST API + WebSockets)**, un **Frontend Web en React (Vite)** y una **Aplicación Móvil en Flutter**.
@@ -78,3 +71,14 @@ Para ejecutar la solución completa en tu entorno local, abre tres terminales di
 ```bash
 cd Backend
 node index.js
+---
+## ⚙️ Configuración e Instalación
+---
+### 1. Clonar el repositorio
+```
+bash
+git clone [https://github.com/ervin8/ecohome-store.git](https://github.com/ervin8/ecohome-store.git)
+cd ecohome-store
+
+
+
